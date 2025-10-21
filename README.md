@@ -2,6 +2,7 @@
 
 ## Mô tả
 Script này dùng để crawl điểm thi THPT quốc gia từ API và lưu vào file CSV.
+Source: https://s6.tuoitre.vn/api/diem-thi-thpt.htm?sbd=%7Bsbd%7D&year=2025
 
 ## Yêu cầu
 - Python 3.7 trở lên

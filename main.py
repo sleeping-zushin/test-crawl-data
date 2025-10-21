@@ -1,3 +1,6 @@
+# Dataset: Vietnamese High School Exam Scores 2025
+# https://s6.tuoitre.vn/api/diem-thi-thpt.htm?sbd=%7Bsbd%7D&year=2025
+
 import json, time, threading, requests
 
 fields = ["STT", "Id", "TOAN", "VAN", "LI", "HOA", "NGOAI_NGU", "SU", "DIA", "SINH", "GIAO_DUC_CONG_DAN", "TIN_HOC", "TONGDIEM"]

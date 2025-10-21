@@ -1,0 +1,64 @@
+# -*- coding: utf-8 -*-
+import os
+import re
+import csv
+import pdfplumber
+
+PDF_DIR = "pdf_bang_diem"
+OUTPUT_CSV = "diemthi_dh_pnt.csv"
+
+def extract_ma_nganh_and_name(text):
+	# Tìm dòng chứa mã ngành và tên ngành
+	match = re.search(r"Ngành:\s*(.*?)\s*-\s*Mã ngành:\s*(\d+)", text, re.IGNORECASE)
+	if match:
+		return match.group(2), match.group(1).strip()
+	return None, None
+
+def process_pdf(pdf_path, writer):
+	with pdfplumber.open(pdf_path) as pdf:
+		# Lấy text trang đầu để tìm mã ngành
+		first_page = pdf.pages[0]
+		text = first_page.extract_text() or ""
+		ma_nganh, ten_nganh = extract_ma_nganh_and_name(text)
+		if not ma_nganh:
+			print(f"Không tìm thấy mã ngành trong {pdf_path}")
+			return
+		# Duyệt từng trang, lấy bảng điểm
+		for page in pdf.pages:
+			tables = page.extract_tables()
+			for table in tables:
+				# Bỏ qua bảng không hợp lệ
+				if not table or len(table) < 2:
+					continue
+				headers = table[0]
+				for row in table[1:]:
+					# Bỏ qua dòng rỗng
+					if not any(row):
+						continue
+					writer.writerow([ma_nganh, ten_nganh] + row)
+
+def main():
+	pdf_folder = os.path.join(os.path.dirname(__file__), PDF_DIR)
+	pdf_files = [f for f in os.listdir(pdf_folder) if f.lower().endswith('.pdf')]
+	out_path = os.path.join(os.path.dirname(__file__), OUTPUT_CSV)
+	header_written = False
+	with open(out_path, "w", encoding="utf-8", newline="") as f:
+		writer = csv.writer(f)
+		for pdf_file in pdf_files:
+			pdf_path = os.path.join(pdf_folder, pdf_file)
+			with pdfplumber.open(pdf_path) as pdf:
+				# Lấy header từ bảng đầu tiên của file đầu tiên
+				for page in pdf.pages:
+					tables = page.extract_tables()
+					for table in tables:
+						if table and len(table) > 1 and not header_written:
+							headers = table[0]
+							writer.writerow(["Mã ngành", "Tên ngành"] + headers)
+							header_written = True
+						break
+					if header_written:
+						break
+			process_pdf(pdf_path, writer)
+
+if __name__ == "__main__":
+	main()
